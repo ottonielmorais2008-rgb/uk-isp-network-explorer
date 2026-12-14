@@ -2,6 +2,8 @@
 
 See how the UK's big broadband providers connect to the rest of the internet. Pick BT, Virgin Media, Sky or Vodafone UK and see the IP address blocks it announces, how widely those routes are seen, and the networks next to it in routes. All of it comes live from the public [RIPEstat Data API](https://stat.ripe.net/docs/data-api/) of the RIPE NCC.
 
+**Live site: https://uk-isp-network-explorer.vercel.app**
+
 Built with React, TypeScript and [GOV.UK Frontend](https://frontend.design-system.service.gov.uk/) styles for clear, accessible pages. It is an independent portfolio project, not affiliated with the RIPE NCC, GOV.UK or any provider.
 
 ## What it shows
@@ -118,12 +120,48 @@ npm run dev
 
 Also run and passing: `tsc --noEmit`, `eslint .` and `vite build`.
 
+### Live accessibility check
+
+On 14 December 2026 the deployed site (https://uk-isp-network-explorer.vercel.app) was checked in headless Google Chrome with [axe-core](https://github.com/dequelabs/axe-core) 4.14 (WCAG 2.0 and 2.1 A and AA rules plus best-practice rules), with live RIPEstat data and real layout and colour contrast. Failures were simulated in the browser by intercepting requests to RIPEstat.
+
+**Result: 16 page states, 0 violations.** One state had items flagged as "needs review" (see the table).
+
+| State | Violations |
+| --- | ---: |
+| Home | 0 |
+| BT (AS2856), live | 0 |
+| BT, both prefix lists open (676 elements checked for contrast) | 0 |
+| Virgin Media (AS5089), live | 0 |
+| Sky (AS5607), live | 0 |
+| Vodafone UK (AS5378), live | 0 |
+| Comparison, live | 0 |
+| Explainer (What is BGP?) | 0 |
+| Page not found | 0 |
+| BT, saved copy after a simulated HTTP 503 | 0 |
+| Comparison, saved copy after a simulated network failure | 0 |
+| Sky, neighbours from the saved copy, other sections live | 0 |
+| Vodafone UK, after a successful Try again | 0 |
+| BT, loading (requests held open) | 0 |
+| 375 px wide, BT | 0 |
+| 375 px wide, comparison | 0 (21 "needs review" contrast items: table cells scrolled out of view inside the sideways-scrolling table, which axe cannot measure) |
+
+The same run also confirmed, in the browser:
+
+- All 37 requests to RIPEstat returned HTTP 200 with `access-control-allow-origin: *`.
+- The page showed what RIPEstat returned at that moment. For BT that was 569 IPv4 and 7 IPv6 prefixes in the 08:00 UTC routing snapshot, and 572 IPv4 prefixes over the two-week window.
+- Every section was labelled live with its data time, and each failure case showed the "Saved copy" labels and the banner.
+- Try again switched all four sections back to live.
+- After choosing a provider from the home page, focus moved to the provider's heading and the page title changed.
+- No page scrolled sideways at 375 px.
+
+An automated check finds only part of the accessibility problems, so this is not a claim of WCAG conformance.
+
 ### Not yet tested
 
 - Manual testing with a screen reader (NVDA, JAWS, VoiceOver, TalkBack).
 - Real phones and tablets, and browsers other than Chrome.
 - Zoom to 200 to 400 percent, text-spacing overrides and Windows forced-colours mode.
-- Colour contrast in the unit tests (jsdom has no layout).
+- Colour contrast in the unit tests (jsdom has no layout). It was covered only by the live axe run above, in one browser, and not for comparison-table cells scrolled out of view on small screens.
 - Behaviour under RIPEstat rate limiting (HTTP 429) beyond the general HTTP error path.
 - Usability testing with real users.
 - Neighbour names: if one name lookup fails while the neighbours themselves are live, the name comes from the saved copy without its own label.
